@@ -30,6 +30,19 @@ class TestInterpolateOnly:
 
         assert result == "Bob is using Bob's account."
 
+    @pytest.mark.parametrize(
+        ("template", "expected"),
+        [
+            ("{message} / {name}", "Hello, {name}! / Alice"),
+            ("{name} / {message}", "Alice / Hello, {name}!"),
+            ("{message} / {name} / {message}", "Hello, {name}! / Alice / Hello, {name}!"),
+        ],
+    )
+    def test_inserted_values_are_not_interpolated_again(self, template, expected):
+        assert interpolate_only(
+            template, {"message": "Hello, {name}!", "name": "Alice"}
+        ) == expected
+
     def test_json_structure_preservation(self):
         """Test that JSON structures are preserved and not interpolated incorrectly."""
         template = """
